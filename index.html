@@ -584,6 +584,10 @@ input,select,textarea{font-size:16px !important}
       <div class="bs-field"><label class="bs-label">Fecha l&iacute;mite *</label>
         <input type="date" class="bs-input" id="tFe">
       </div>
+      <div class="bs-field"><label class="bs-label">Hora de inicio <span style="font-weight:400;color:var(--text3);font-size:10px">— opcional</span></label><input type="time" class="bs-input" id="tHo"></div>
+      <div class="bs-field"><label class="bs-label">Duraci&oacute;n</label>
+        <select class="bs-select" id="tDur"><option value="30">30 min</option><option value="60" selected>1 hora</option><option value="90">1h 30</option><option value="120">2 horas</option><option value="180">3 horas</option><option value="240">4 horas</option></select>
+      </div>
       <div class="bs-field"><label class="bs-label">Detalle <span style="font-weight:400;color:var(--text3);font-size:10px">— us\u00e1 # para etiquetar</span></label><input class="bs-input" id="tDe" placeholder="Opcional · Ej: estudiar cap 4 #estudio"></div>
       <div class="bs-field"><label class="bs-label">Categor&iacute;a</label>
         <select class="bs-select" id="tCa"><option>Personal</option><option>Facultad</option><option>Trabajo</option><option>Emprendimiento</option></select>
@@ -603,6 +607,10 @@ input,select,textarea{font-size:16px !important}
       <div class="bs-field"><label class="bs-label">T&iacute;tulo *</label><input class="bs-input" id="etTi" placeholder="T&iacute;tulo"></div>
       <div class="bs-field"><label class="bs-label">Fecha l&iacute;mite *</label>
         <input type="date" class="bs-input" id="etFe">
+      </div>
+      <div class="bs-field"><label class="bs-label">Hora de inicio <span style="font-weight:400;color:var(--text3);font-size:10px">— opcional</span></label><input type="time" class="bs-input" id="etHo"></div>
+      <div class="bs-field"><label class="bs-label">Duraci&oacute;n</label>
+        <select class="bs-select" id="etDur"><option value="30">30 min</option><option value="60">1 hora</option><option value="90">1h 30</option><option value="120">2 horas</option><option value="180">3 horas</option><option value="240">4 horas</option></select>
       </div>
       <div class="bs-field"><label class="bs-label">Detalle <span style="font-weight:400;color:var(--text3);font-size:10px">— us\u00e1 # para etiquetar</span></label><input class="bs-input" id="etDe" placeholder="Opcional · Ej: preparar material #estudio"></div>
       <div class="bs-field"><label class="bs-label">Categor&iacute;a</label>
@@ -896,20 +904,31 @@ function calApiCall(method, path, body) {
   return getCalToken().then(doCall).catch(function(e){ return null; });
 }
 
-function calCreate(titulo, fecha, detalle, categoria) {
+function calTimeFields(fecha, hora_inicio, duracion_min) {
+  if (!hora_inicio) return { start: { date: fecha }, end: { date: fecha } };
+  var start = new Date(fecha+'T'+hora_inicio+':00');
+  var end = new Date(start.getTime() + (duracion_min||60)*60000);
+  return {
+    start: { dateTime: start.toISOString(), timeZone: 'America/Montevideo' },
+    end: { dateTime: end.toISOString(), timeZone: 'America/Montevideo' }
+  };
+}
+function calCreate(titulo, fecha, detalle, categoria, hora_inicio, duracion_min) {
+  var tf = calTimeFields(fecha, hora_inicio, duracion_min);
   return calApiCall('POST', 'events', {
     summary: '\ud83d\udccc ' + titulo,
     description: (detalle||'') + '\n\nCategor\u00eda: ' + categoria + '\n[HabitTracker]',
-    start: { date: fecha }, end: { date: fecha },
+    start: tf.start, end: tf.end,
     reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 1030 }] }
   }).then(function(e) { return e && e.id ? e.id : null; });
 }
-function calUpdate(calId, titulo, fecha, detalle, categoria) {
+function calUpdate(calId, titulo, fecha, detalle, categoria, hora_inicio, duracion_min) {
   if (!calId) return Promise.resolve(null);
+  var tf = calTimeFields(fecha, hora_inicio, duracion_min);
   return calApiCall('PUT', 'events/'+encodeURIComponent(calId), {
     summary: '\ud83d\udccc ' + titulo,
     description: (detalle||'') + '\n\nCategor\u00eda: ' + categoria + '\n[HabitTracker]',
-    start: { date: fecha }, end: { date: fecha },
+    start: tf.start, end: tf.end,
     reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 1030 }] }
   });
 }
@@ -1656,15 +1675,17 @@ function sTask(){
   if(!ti||!fe){toast('Complet\u00e1 t\u00edtulo y fecha','er');return;}
   var de=document.getElementById('tDe').value.trim();
   var ca=document.getElementById('tCa').value;
+  var ho=document.getElementById('tHo').value||null;
+  var dur=parseInt(document.getElementById('tDur').value,10)||60;
   var id='t'+Date.now();
-  var newTask={id:id,titulo:ti,fecha_limite:fe,detalle:de,categoria:ca,completada:false,cal_event_id:''};
+  var newTask={id:id,titulo:ti,fecha_limite:fe,detalle:de,categoria:ca,completada:false,cal_event_id:'',hora_inicio:ho,duracion_min:dur};
   S.tasks.push(newTask);
   bIdx(); rTasks(); rCalCell(fe);
   closeBs('bsTask');
-  sbPost('tasks', {id:id, titulo:ti, fecha_limite:fe, detalle:de, categoria:ca, completada:false, cal_event_id:''})
+  sbPost('tasks', {id:id, titulo:ti, fecha_limite:fe, detalle:de, categoria:ca, completada:false, cal_event_id:'', hora_inicio:ho, duracion_min:dur})
   .then(function() {
     toast('Actividad guardada','ok');
-    addToCalendar(id, ti, fe, de, ca);
+    addToCalendar(id, ti, fe, de, ca, ho, dur);
   }).catch(function(err){
     S.tasks=S.tasks.filter(function(t){return t.id!==id;});
     bIdx(); rTasks(); rCalCell(fe);
@@ -1672,29 +1693,29 @@ function sTask(){
   });
 }
 
-function addToCalendar(taskId, ti, fe, de, ca) { _calSyncWithRetry(taskId, ti, fe, de, ca, 0); }
-function _calSyncWithRetry(taskId, ti, fe, de, ca, attempt) {
+function addToCalendar(taskId, ti, fe, de, ca, ho, dur) { _calSyncWithRetry(taskId, ti, fe, de, ca, ho, dur, 0); }
+function _calSyncWithRetry(taskId, ti, fe, de, ca, ho, dur, attempt) {
   var MAX_RETRIES = 4;
   var RETRY_DELAYS = [0, 2000, 5000, 10000];
   if (attempt >= MAX_RETRIES) return;
   var delay = RETRY_DELAYS[attempt] || 10000;
   setTimeout(function() {
     getCalToken().then(function(token) {
-      if (!token) { _calSyncWithRetry(taskId, ti, fe, de, ca, attempt + 1); return; }
-      return calCreate(ti, fe, de, ca);
+      if (!token) { _calSyncWithRetry(taskId, ti, fe, de, ca, ho, dur, attempt + 1); return; }
+      return calCreate(ti, fe, de, ca, ho, dur);
     }).then(function(calEventId) {
-      if (!calEventId) { _calSyncWithRetry(taskId, ti, fe, de, ca, attempt + 1); return; }
+      if (!calEventId) { _calSyncWithRetry(taskId, ti, fe, de, ca, ho, dur, attempt + 1); return; }
       var t = S.tasks.find(function(t){ return t.id===taskId; });
       if (t) t.cal_event_id = calEventId;
       sbPatch('tasks', taskId, {cal_event_id: calEventId}).catch(function(){});
-    }).catch(function(e) { _calSyncWithRetry(taskId, ti, fe, de, ca, attempt + 1); });
+    }).catch(function(e) { _calSyncWithRetry(taskId, ti, fe, de, ca, ho, dur, attempt + 1); });
   }, delay);
 }
 function syncTaskToCalendar(id) {
   var t = S.tasks.find(function(t){ return t.id===id; });
   if (!t) return;
   if (t.cal_event_id) { toast('Ya tiene evento en Calendar','ok'); return; }
-  getCalToken().then(function(){ return calCreate(t.titulo, t.fecha_limite, t.detalle||'', t.categoria||'Personal'); })
+  getCalToken().then(function(){ return calCreate(t.titulo, t.fecha_limite, t.detalle||'', t.categoria||'Personal', t.hora_inicio, t.duracion_min); })
   .then(function(calEventId){
     if (calEventId) { t.cal_event_id = calEventId; sbPatch('tasks', id, {cal_event_id: calEventId}).catch(function(){}); toast('Agregado a Google Calendar \u2713','ok'); }
     else { toast('No se pudo agregar a Calendar','er'); }
@@ -1747,6 +1768,8 @@ function oEditTask(id){
   document.getElementById('etId').value=t.id||'';
   document.getElementById('etTi').value=t.titulo||'';
   document.getElementById('etFe').value=t.fecha_limite||'';
+  document.getElementById('etHo').value=t.hora_inicio||'';
+  document.getElementById('etDur').value=String(t.duracion_min||60);
   document.getElementById('etDe').value=t.detalle||'';
   document.getElementById('etCa').value=t.categoria||'Personal';
   openBs('bsEditTask');
@@ -1755,13 +1778,15 @@ function sEditTask(){
   var id=document.getElementById('etId').value,ti=document.getElementById('etTi').value.trim(),fe=document.getElementById('etFe').value;
   if(!ti||!fe){toast('Complet\u00e1 t\u00edtulo y fecha','er');return;}
   var de=document.getElementById('etDe').value.trim(),ca=document.getElementById('etCa').value;
+  var ho=document.getElementById('etHo').value||null;
+  var dur=parseInt(document.getElementById('etDur').value,10)||60;
   var t=S.tasks.find(function(t){return t.id===id;});if(!t)return;
   var oldFe=t.fecha_limite;
-  t.titulo=ti;t.fecha_limite=fe;t.detalle=de;t.categoria=ca;
+  t.titulo=ti;t.fecha_limite=fe;t.detalle=de;t.categoria=ca;t.hora_inicio=ho;t.duracion_min=dur;
   bIdx();rTasks();rCalCell(oldFe);if(oldFe!==fe)rCalCell(fe);
   closeBs('bsEditTask');
-  sbPatch('tasks',id,{titulo:ti,fecha_limite:fe,detalle:de,categoria:ca}).then(function(){
-    if(t.cal_event_id) calUpdate(t.cal_event_id,ti,fe,de,ca);
+  sbPatch('tasks',id,{titulo:ti,fecha_limite:fe,detalle:de,categoria:ca,hora_inicio:ho,duracion_min:dur}).then(function(){
+    if(t.cal_event_id) calUpdate(t.cal_event_id,ti,fe,de,ca,ho,dur);
     toast('Actividad actualizada','ok');
   });
 }
