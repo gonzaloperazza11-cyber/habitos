@@ -179,6 +179,73 @@ input,select,textarea{font-size:16px !important}
 .hs-bar-fill{height:100%;border-radius:2px;transition:width .5s ease}
 .hs-pct{font-size:13px;font-weight:600;min-width:36px;text-align:right}
 
+/* JUEGO */
+#s-stats{padding-bottom:calc(var(--nav) + var(--safe) + 72px)}
+.gm-wrap{padding:16px 20px 0;display:flex;flex-direction:column;gap:12px}
+.gm-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px}
+.gm-h{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.gm-sub{font-size:14px;color:var(--text2);margin-top:2px;line-height:1.4}
+.gm-bar{height:10px;border-radius:99px;background:var(--bg2);overflow:hidden}
+.gm-bar>i{display:block;height:100%;border-radius:99px;background:var(--accent3);transition:width .6s ease}
+.gm-hero{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gm-hero-top{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.gm-shield{width:72px;height:80px;flex-shrink:0;position:relative;display:flex;align-items:center;justify-content:center}
+.gm-shield svg{position:absolute;inset:0;width:100%;height:100%}
+.gm-shield b{position:relative;font-size:30px;font-weight:700;color:var(--accent);letter-spacing:-.03em}
+.gm-hero .gm-h{font-size:21px}
+.gm-hero .gm-sub,.gm-hero .gm-row{color:#D8F3DC}
+.gm-hero .gm-bar{background:rgba(255,255,255,.18)}
+.gm-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--text2);margin-top:8px;font-variant-numeric:tabular-nums}
+.gm-path{display:flex;align-items:center;margin-top:18px}
+.gm-node{width:34px;height:34px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:2px solid rgba(255,255,255,.35);color:#D8F3DC}
+.gm-node.ok{background:var(--accent3);border-color:var(--accent3);color:var(--accent)}
+.gm-node.now{background:#fff;border-color:#fff;color:var(--accent);box-shadow:0 0 0 4px rgba(255,255,255,.2)}
+.gm-link{flex:1;height:2px;background:rgba(255,255,255,.28)}
+.gm-link.ok{background:var(--accent3)}
+.gm-boss{display:flex;align-items:center;gap:16px}
+.gm-boss svg{width:84px;height:84px;flex-shrink:0}
+.gm-boss>div{flex:1;min-width:0}
+.gm-boss .gm-bar{margin-top:12px}
+.gm-boss .gm-bar>i{background:var(--red)}
+.gm-boss.won .gm-bar>i{background:var(--accent3)}
+.gm-mis{display:flex;align-items:center;gap:12px;padding:12px 0}
+.gm-mis+.gm-mis{border-top:1px solid var(--border)}
+.gm-mis:last-child{padding-bottom:0}
+.gm-tick{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.gm-tick svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;opacity:0}
+.gm-mis.ok .gm-tick{background:var(--accent);border-color:var(--accent)}
+.gm-mis.ok .gm-tick svg{opacity:1}
+.gm-mis-t{flex:1;min-width:0;font-size:15px;font-weight:500;line-height:1.3}
+.gm-mis-t span{display:block;font-size:13px;font-weight:400;color:var(--text2);margin-top:1px}
+.gm-xp{font-size:13px;font-weight:700;color:var(--accent2);white-space:nowrap}
+.gm-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 12px;margin-top:14px}
+.gm-stats b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
+.gm-stats span{font-size:13px;color:var(--text2);line-height:1.35;display:block;margin-top:2px}
+.gm-logros{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px 14px;margin-top:14px}
+.gm-logro .gm-ico{font-size:24px;line-height:1;filter:grayscale(1);opacity:.45}
+.gm-logro.ok .gm-ico{filter:none;opacity:1}
+.gm-logro b{display:block;font-size:14px;font-weight:600;margin-top:6px}
+.gm-logro span{font-size:13px;color:var(--text2);line-height:1.3;display:block}
+.gm-logro .gm-bar{height:5px;margin-top:7px}
+.gm-strip{display:flex;align-items:center;gap:12px;width:calc(100% - 40px);margin:14px 20px 0;padding:11px 14px;min-height:48px;background:var(--surface);border:1px solid var(--border);border-radius:14px;font-family:var(--f);color:var(--text);cursor:pointer;text-align:left}
+.gm-strip b{font-size:14px;font-weight:700;color:var(--accent);white-space:nowrap}
+.gm-strip .gm-bar{flex:1;height:7px}
+.gm-strip span{font-size:13px;color:var(--text2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.gm-strip:focus-visible,.gm-pop button:focus-visible{outline:2px solid var(--accent3);outline-offset:2px}
+.gm-pop{position:fixed;inset:0;z-index:900;background:rgba(17,17,17,.55);display:flex;align-items:center;justify-content:center;padding:24px;animation:gmIn .2s ease}
+.gm-pop>div{background:var(--surface);border-radius:24px;padding:32px 24px 24px;max-width:340px;width:100%;text-align:center;animation:gmUp .35s cubic-bezier(.2,1.2,.4,1)}
+.gm-pop svg,.gm-pop .gm-shield{margin:0 auto 16px}
+.gm-pop>div>svg{width:110px;height:110px;display:block}
+.gm-pop .gm-shield{width:96px;height:106px}
+.gm-pop .gm-shield svg{margin:0}
+.gm-pop .gm-shield b{font-size:40px}
+.gm-pop h2{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.gm-pop p{font-size:15px;color:var(--text2);margin:8px 0 22px;line-height:1.45}
+.gm-pop button{width:100%;height:50px;border:none;border-radius:14px;background:var(--accent);color:#fff;font-family:var(--f);font-size:16px;font-weight:600;cursor:pointer}
+@keyframes gmIn{from{opacity:0}}
+@keyframes gmUp{from{transform:translateY(24px) scale(.94);opacity:0}}
+@media (prefers-reduced-motion:reduce){.gm-pop,.gm-pop>div{animation:none}.gm-bar>i{transition:none}}
+
 /* SECTION LABEL */
 .section-label{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);padding:0 20px;margin-bottom:8px}
 .pill-btn{height:40px;padding:0 18px;background:var(--accent);color:white;border:none;border-radius:99px;font-family:var(--f);font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;transition:opacity .12s,transform .1s;flex-shrink:0}
@@ -442,6 +509,8 @@ input,select,textarea{font-size:16px !important}
         </div>
       </div>
 
+      <button class="gm-strip" id="gmStrip" onclick="goTab('stats')"></button>
+
       <div class="hoy-chips">
         <div class="chip"><span class="chip-val" id="cStreak">0</span><span class="chip-lbl">racha</span></div>
         <div class="chip"><span class="chip-val" id="cSem">0%</span><span class="chip-lbl">semana</span></div>
@@ -498,17 +567,19 @@ input,select,textarea{font-size:16px !important}
 
     <!-- STATS -->
     <div class="screen" id="s-stats">
-      <div style="padding:22px 20px 0"><div class="page-title">Estad&iacute;sticas</div><div style="font-size:14px;color:var(--text2);margin-top:3px" id="statsSubtitle"></div></div>
-      <div class="stat-cards">
-        <div class="stat-card"><div class="stat-card-val" id="stStreak">0</div><div class="stat-card-lbl">Racha actual</div></div>
-        <div class="stat-card"><div class="stat-card-val" id="stMes">0%</div><div class="stat-card-lbl">Este mes</div></div>
-        <div class="stat-card"><div class="stat-card-val" id="stSem">0%</div><div class="stat-card-lbl">Esta semana</div></div>
-        <div class="stat-card"><div class="stat-card-val" id="stTotal">0</div><div class="stat-card-lbl">Total registros</div></div>
-      </div>
-      <div class="chart-section">
-        <div class="chart-title">Evoluci&oacute;n semanal del mes</div>
-        <div id="mobTrendBadge"></div>
-        <div class="chart-card"><div class="chart-canvas-wrap"><canvas id="wc"></canvas></div></div>
+      <div style="padding:22px 20px 0"><div class="page-title">Tu partida</div></div>
+      <div class="gm-wrap">
+        <div class="gm-card gm-hero" id="gmHero"></div>
+        <div class="gm-card gm-boss" id="gmBoss"></div>
+        <div class="gm-card" id="gmMis"></div>
+        <div class="gm-card" id="gmRec"></div>
+        <div class="gm-card">
+          <div class="gm-h">Batallas semanales</div>
+          <div class="gm-sub" style="margin-bottom:12px">H&aacute;bitos cumplidos por semana. La l&iacute;nea punteada es lo que hac&iacute;a falta para vencer al jefe.</div>
+          <div id="mobTrendBadge"></div>
+          <div class="chart-canvas-wrap"><canvas id="wc" role="img" aria-label="H&aacute;bitos cumplidos en las &uacute;ltimas 8 semanas"></canvas></div>
+        </div>
+        <div class="gm-card" id="gmLog"></div>
       </div>
       <div style="padding:20px 20px 8px"><div class="section-label" style="padding:0">Por h&aacute;bito &mdash; semana actual</div></div>
       <div class="habits-summary" id="habitsSummary"></div>
@@ -555,8 +626,8 @@ input,select,textarea{font-size:16px !important}
       <span class="nav-label">Board</span>
     </button>
     <button class="nav-btn" data-tab="stats" onclick="goTab('stats')">
-      <div class="nav-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
-      <span class="nav-label">Stats</span>
+      <div class="nav-icon"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3M12 14v4M8 20h8"/></svg></div>
+      <span class="nav-label">Juego</span>
     </button>
   </nav>
 </div>
@@ -1170,10 +1241,16 @@ var SB_KEY  = 'sb_publishable_InmorvQIkva0UqXSYYFBNQ_cETl8XCA';
 var sbClient = supabase.createClient(SB_URL, SB_KEY);
 
 function sbGet(table, orderCol) {
-  return sbClient.from(table).select('*').order(orderCol || 'created_at').then(function(r) {
-    if (r.error) throw new Error('GET ' + table + ': ' + r.error.message);
-    return r.data;
-  });
+  // Supabase devuelve hasta 1000 filas por pedido: se piden todas las páginas.
+  var PAGE = 1000;
+  function page(from, acc) {
+    return sbClient.from(table).select('*').order(orderCol || 'created_at').order('id').range(from, from + PAGE - 1).then(function(r) {
+      if (r.error) throw new Error('GET ' + table + ': ' + r.error.message);
+      acc = acc.concat(r.data || []);
+      return (r.data || []).length === PAGE ? page(from + PAGE, acc) : acc;
+    });
+  }
+  return page(0, []);
 }
 function sbPost(table, body) {
   return sbClient.from(table).insert(body).select().then(function(r) {
@@ -1240,7 +1317,6 @@ document.addEventListener('DOMContentLoaded', function() {
   document.getElementById('hGreeting').textContent = h<12 ? 'Buenos d\u00EDas' : h<18 ? 'Buenas tardes' : 'Buenas noches';
 
   var MN=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-  document.getElementById('statsSubtitle').textContent = MN[S.vM]+' '+S.vY;
 
   bootstrapAuth();
 });
@@ -1394,34 +1470,13 @@ function rHoy() {
   var h = new Date().getHours();
   document.getElementById('hGreeting').textContent = ds===TODAY ? (h<12?'Buenos d\u00EDas':h<18?'Buenas tardes':'Buenas noches') : DIAS_FULL[selKey];
 
-  var streak=0,d=new Date();
-  for(var i=0;i<365;i++){var dl=IDX.byDate[fmt(d)];if(dl&&dl.length>0){streak++;d.setDate(d.getDate()-1);}else break;}
-  document.getElementById('cStreak').textContent=streak;
-  document.getElementById('stStreak').textContent=streak;
-
-  var y=S.vY,m=S.vM,dim=new Date(y,m+1,0).getDate(),tp=0,td=0;
-  for(var dd=1;dd<=dim;dd++){
-    var ds2=y+'-'+p2(m+1)+'-'+p2(dd);
-    if(ds2>TODAY)break;
-    var dow2=keyForDate(new Date(ds2+'T12:00:00'));
-    var expected=active.filter(function(h){return habitDays(h).indexOf(dow2)!==-1;}).length;
-    tp+=expected;
-    td+=(IDX.byDate[ds2]||[]).length;
+  rGame();
+  if(G){
+    document.getElementById('cStreak').textContent=G.racha;
+    var mes=S.vY+'-'+p2(S.vM+1);
+    document.getElementById('cMes').textContent=gamePct(mes+'-01',mes+'-31')+'%';
+    document.getElementById('cSem').textContent=gamePct(wsS,weS)+'%';
   }
-  var mesPct=tp?Math.round(td/tp*100):0;
-  document.getElementById('cMes').textContent=mesPct+'%';
-  document.getElementById('stMes').textContent=mesPct+'%';
-  document.getElementById('stTotal').textContent=S.log.length;
-
-  var sp=0,sd=0;
-  for(var d2=new Date(ws);d2<=new Date()&&fmt(d2)<=weS;d2.setDate(d2.getDate()+1)){
-    var dow3=keyForDate(d2);
-    sp+=active.filter(function(h){return habitDays(h).indexOf(dow3)!==-1;}).length;
-    sd+=(IDX.byDate[fmt(d2)]||[]).length;
-  }
-  var semPct=sp?Math.round(sd/sp*100):0;
-  document.getElementById('cSem').textContent=semPct+'%';
-  document.getElementById('stSem').textContent=semPct+'%';
 
   var dayLogs=(IDX.byDate[ds]||[]).filter(function(l){ return scheduled.some(function(h){return String(h.id)===String(l.habit_id);}); }).length;
   var ringPctEl=document.getElementById('ringPct'), ringSubEl=document.getElementById('ringSub');
@@ -1607,7 +1662,7 @@ function rCal(){
   grid.addEventListener('touchmove',function(){clearTimeout(lp);});
 }
 
-function chM(dir){S.vM+=dir;if(S.vM>11){S.vM=0;S.vY++;}if(S.vM<0){S.vM=11;S.vY--;}rCal();rStats();document.getElementById('statsSubtitle').textContent=MNAMES[S.vM]+' '+S.vY;}
+function chM(dir){S.vM+=dir;if(S.vM>11){S.vM=0;S.vY++;}if(S.vM<0){S.vM=11;S.vY--;}rCal();rStats();}
 
 function rCalCell(ds){
   var cell=document.querySelector('.cal-cell[data-d="'+ds+'"]');
@@ -1666,6 +1721,7 @@ function dayActUHol(){
 
 // ── TASKS ──────────────────────────
 function rTasks(){
+  rGame();
   var cont=document.getElementById('tasksList');
   var tasks=S.tasks.slice().filter(function(t){
     var catOk=taskActiveCats.size===0||taskActiveCats.has(t.categoria||'Personal');
@@ -1846,69 +1902,237 @@ function sHol(){
   sbPost('holidays',{fecha:fe,descripcion:de}).then(function(){S.holidays.push({fecha:fe,descripcion:de});rCal();rHoy();toast('D\u00eda libre marcado','ok');});
 }
 
+// ── JUEGO: experiencia, niveles, misiones y jefe semanal ──────────────────
+// Todo se calcula a partir de los registros; no se guarda nada aparte.
+var XP = { habito:10, tarea:15, manana:15, dia:20, perfecto:30, jefe:100 };
+var MUNDOS = ['El Despertar','Valle del Envión','Montaña de la Constancia','Ciudad del Foco','Mar Abierto','La Cumbre'];
+var JEFES = [
+  {n:'Don Después',f:'Siempre te promete que mañana sí.',c:'#7C3AED'},
+  {n:'La Niebla del Scroll',f:'Te roba una hora sin que te des cuenta.',c:'#0369A1'},
+  {n:'El Sillón Eterno',f:'Te abraza y no te suelta.',c:'#B45309'},
+  {n:'Cinco Minutitos Más',f:'Vive adentro de tu despertador.',c:'#BE123C'},
+  {n:'La Gran Excusa',f:'Siempre tiene una razón perfecta.',c:'#0F766E'},
+  {n:'El Caos',f:'Se alimenta de las cosas a medias.',c:'#4D7C0F'}
+];
+var G = null, gPrev = null;
+
+function addD(ds,n){ var d=new Date(ds+'T12:00:00'); d.setDate(d.getDate()+n); return fmt(d); }
+function monOf(ds){ return fmt(wkS(new Date(ds+'T12:00:00'))); }
+/** XP para pasar del nivel n al n+1. */
+function xpNivel(n){ return 150+50*(n-1); }
+
+function gameCalc(habits, log, tasks, holidays, today){
+  var byDay={}, first={}, ids={}, free={};
+  habits.forEach(function(h){ ids[String(h.id)]=true; });
+  holidays.forEach(function(h){ free[h.fecha]=true; });
+  var start=today;
+  log.forEach(function(l){
+    var id=String(l.habit_id);
+    if(!ids[id]||!l.fecha||l.fecha>today) return;
+    (byDay[l.fecha]=byDay[l.fecha]||{})[id]=true;   // un registro por hábito y día
+    if(!first[id]||l.fecha<first[id]) first[id]=l.fecha;
+    if(l.fecha<start) start=l.fecha;
+  });
+  // Un hábito cuenta desde que existe, para no castigar los nuevos.
+  var since={};
+  habits.forEach(function(h){
+    var id=String(h.id), c=h.created_at?fmt(new Date(h.created_at)):start;
+    since[id]=first[id]&&first[id]<c?first[id]:c;
+  });
+  function dueOn(ds){
+    var k=keyForDate(new Date(ds+'T12:00:00'));
+    return habits.filter(function(h){ return h.activo&&habitDays(h).indexOf(k)!==-1&&since[String(h.id)]<=ds; });
+  }
+  var g={days:{},weeks:[],xp:0,hechos:0,ganados:0,perfectos:0,racha:0,mejorRacha:0,mejorDia:null,mejorSemana:null,jefes:0}, run=0, wk=null;
+  for(var ds=start,n=0; ds<=today&&n<4000; ds=addD(ds,1),n++){
+    var done=byDay[ds]||{}, due=dueOn(ds), hechos=Object.keys(done).length;
+    var ok=due.filter(function(h){return done[String(h.id)];}).length;
+    var man=due.filter(function(h){return h.momento==='manana';});
+    var d={due:due.length,ok:ok,hechos:hechos,meta:Math.ceil(due.length/2)};
+    d.manTot=man.length; d.manOk=man.filter(function(h){return done[String(h.id)];}).length;
+    d.descanso=!due.length||(free[ds]&&!hechos);
+    d.ganado=due.length>0&&hechos>=d.meta;
+    d.perfecto=due.length>0&&ok===due.length;
+    d.arranque=d.manTot>1&&d.manOk===d.manTot;
+    d.xp=hechos*XP.habito+(d.ganado?XP.dia:0)+(d.perfecto?XP.perfecto:0)+(d.arranque?XP.manana:0);
+    g.days[ds]=d; g.xp+=d.xp; g.hechos+=hechos;
+    if(d.ganado){ g.ganados++; run++; } else if(!d.descanso&&ds!==today) run=0;
+    if(d.perfecto) g.perfectos++;
+    g.mejorRacha=Math.max(g.mejorRacha,run);
+    if(hechos&&(!g.mejorDia||hechos>g.mejorDia.n)) g.mejorDia={n:hechos,fecha:ds};
+    var m=monOf(ds);
+    if(!wk||wk.ini!==m){ wk={ini:m,n:0}; g.weeks.push(wk); }
+    wk.n+=hechos;
+  }
+  g.racha=run;
+  // Jefe semanal: superar en 20% lo de la semana anterior (mínimo 8, máximo 80% de lo posible).
+  g.weeks.forEach(function(w,i){
+    var tot=0; for(var j=0;j<7;j++) tot+=dueOn(addD(w.ini,j)).length;
+    var prev=i?g.weeks[i-1].n:0;
+    w.meta=Math.max(1,Math.min(Math.max(8,Math.ceil(prev*1.2)),Math.max(1,Math.floor(tot*.8))));
+    w.ganada=w.n>=w.meta;
+    w.jefe=JEFES[Math.round(new Date(w.ini+'T12:00:00').getTime()/604800000)%JEFES.length];
+    if(w.ganada){ g.jefes++; g.xp+=XP.jefe; }
+    if(w.n&&(!g.mejorSemana||w.n>g.mejorSemana.n)) g.mejorSemana={n:w.n,fecha:w.ini};
+  });
+  g.tareas=tasks.filter(function(t){return t.completada;}).length;
+  g.xp+=g.tareas*XP.tarea;
+  g.nivel=1; var left=g.xp;
+  while(left>=xpNivel(g.nivel)){ left-=xpNivel(g.nivel); g.nivel++; }
+  g.enNivel=left; g.paraNivel=xpNivel(g.nivel);
+  g.mundo=MUNDOS[Math.min(Math.floor((g.nivel-1)/5),MUNDOS.length-1)];
+  g.hoy=g.days[today]; g.semana=g.weeks[g.weeks.length-1];
+  // Por hábito: racha en los días que toca (hoy no corta) y semana hasta hoy.
+  g.habitos={};
+  habits.forEach(function(h){
+    var id=String(h.id),r=0,x=today,wdue=0,wok=0,mon=monOf(today);
+    for(;x>=since[id]&&x>=start;x=addD(x,-1)){
+      if(habitDays(h).indexOf(keyForDate(new Date(x+'T12:00:00')))===-1||(free[x]&&!(byDay[x]||{})[id])) continue;
+      if((byDay[x]||{})[id]) r++; else if(x!==today) break;
+    }
+    for(x=mon;x<=today;x=addD(x,1)){
+      var yes=!!(byDay[x]||{})[id];
+      if(yes) wok++;
+      if(yes||(since[id]<=x&&habitDays(h).indexOf(keyForDate(new Date(x+'T12:00:00')))!==-1)) wdue++;
+    }
+    g.habitos[id]={racha:r,ok:wok,due:wdue};
+  });
+  g.logros=[
+    ['🌱','Primer paso','Registrá tu primer hábito',g.hechos,1],
+    ['☀️','Día ganado','Cumplí la mitad de un día',g.ganados,1],
+    ['🔥','En racha','3 días ganados seguidos',g.mejorRacha,3],
+    ['⚔️','Cazador','Vencé a 3 jefes semanales',g.jefes,3],
+    ['💯','Centenario','100 hábitos cumplidos',g.hechos,100],
+    ['💎','Impecable','Un día perfecto',g.perfectos,1],
+    ['🛡️','Imparable','7 días ganados seguidos',g.mejorRacha,7],
+    ['👑','Leyenda','500 hábitos cumplidos',g.hechos,500]
+  ].map(function(a){ return {i:a[0],n:a[1],d:a[2],v:Math.min(a[3],a[4]),t:a[4],ok:a[3]>=a[4]}; });
+  return g;
+}
+
+/** Suma lo cumplido y lo que tocaba entre dos fechas (para los porcentajes). */
+function gamePct(desde,hasta){
+  var ok=0,due=0;
+  for(var ds in G.days) if(ds>=desde&&ds<=hasta&&!G.days[ds].descanso){ ok+=G.days[ds].ok; due+=G.days[ds].due; }
+  return due?Math.round(ok/due*100):0;
+}
+
+function shieldHTML(n){
+  return '<div class="gm-shield"><svg viewBox="0 0 72 80" aria-hidden="true"><path d="M36 2 68 13v27c0 19-13 31-32 38C17 71 4 59 4 40V13z" fill="#D8F3DC" stroke="#52B788" stroke-width="4" stroke-linejoin="round"/></svg><b>'+n+'</b></div>';
+}
+/** Monstruo propio: cuanto más daño, más preocupado; vencido, ojos en cruz. */
+function jefeSVG(j,vida){
+  var ko=vida<=0, mal=vida<.5;
+  var ojo=function(x){ return ko?'<path d="M'+(x-6)+' 38l12 12m0-12l-12 12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'
+    :'<circle cx="'+x+'" cy="44" r="9" fill="#fff"/><circle cx="'+(x+(mal?0:2))+'" cy="'+(mal?41:46)+'" r="4" fill="#111"/>'; };
+  var boca=ko?'M38 70q12-8 24 0':mal?'M38 68q6-6 12 0t12 0':'M36 63q14 12 28 0';
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"'+(ko?' style="opacity:.55"':'')+'>'
+    +'<path d="M24 28 16 8l20 12M76 28l8-20-20 12" fill="'+j.c+'"/>'
+    +'<path d="M12 92V50a38 36 0 0 1 76 0v42l-12-9-13 9-13-9-13 9-13-9z" fill="'+j.c+'"/>'
+    +ojo(36)+ojo(64)+'<path d="'+boca+'" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
+}
+function aJefe(n){ return n.indexOf("El ")===0?"al "+n.slice(3):"a "+n; }
+function barHTML(v,t){ return '<div class="gm-bar"><i style="width:'+Math.min(100,Math.round(v/(t||1)*100))+'%"></i></div>'; }
+
+function rGame(){
+  if(!S.habits.length) return;
+  TODAY=fmt(new Date());
+  G=gameCalc(S.habits,S.log,S.tasks,S.holidays,TODAY);
+  var falta=G.paraNivel-G.enNivel, w=G.semana, h=G.hoy;
+  document.getElementById('gmStrip').innerHTML='<b>Nivel '+G.nivel+'</b>'+barHTML(G.enNivel,G.paraNivel)+'<span>'+falta+' XP para subir</span>';
+
+  var base=Math.floor((G.nivel-1)/5)*5+1, path='';
+  for(var n=base;n<base+5;n++){
+    if(n>base) path+='<div class="gm-link'+(n<=G.nivel?' ok':'')+'"></div>';
+    path+='<div class="gm-node'+(n<G.nivel?' ok':n===G.nivel?' now':'')+'">'+n+'</div>';
+  }
+  var sig=MUNDOS[Math.min(Math.floor((base+4)/5),MUNDOS.length-1)];
+  document.getElementById('gmHero').innerHTML='<div class="gm-hero-top">'+shieldHTML(G.nivel)
+    +'<div><div class="gm-h">Nivel '+G.nivel+'</div><div class="gm-sub">'+G.mundo+'</div></div></div>'
+    +barHTML(G.enNivel,G.paraNivel)
+    +'<div class="gm-row"><span>'+G.enNivel+' / '+G.paraNivel+' XP</span><span>Faltan '+falta+' para el nivel '+(G.nivel+1)+'</span></div>'
+    +'<div class="gm-path" aria-hidden="true">'+path+'</div>'
+    +(sig!==G.mundo?'<div class="gm-row"><span>Próximo mundo en el nivel '+(base+5)+': '+sig+'</span></div>':'');
+
+  var resta=Math.max(0,w.meta-w.n), dias=7-((new Date(TODAY+'T12:00:00').getDay()+6)%7);
+  var boss=document.getElementById('gmBoss');
+  boss.className='gm-card gm-boss'+(w.ganada?' won':'');
+  boss.innerHTML=jefeSVG(w.jefe,resta/w.meta)+'<div><div class="gm-h">'+(w.ganada?'¡Venciste '+aJefe(w.jefe.n)+'!':w.jefe.n)+'</div>'
+    +'<div class="gm-sub">'+(w.ganada?'Ganaste la semana: +'+XP.jefe+' XP. El lunes llega otro jefe.':w.jefe.f+' Cada hábito es un golpe.')+'</div>'
+    +barHTML(w.ganada?1:resta,w.ganada?1:w.meta)
+    +'<div class="gm-row"><span>'+(w.ganada?w.n+' golpes, necesitabas '+w.meta:'Le queda'+(resta===1?'':'n')+' '+resta+' de vida')+'</span><span>'+(w.ganada?'':dias===1?'Último día':'Quedan '+dias+' días')+'</span></div></div>';
+
+  var mis=[];
+  if(h.due){
+    mis.push([h.ganado,'Ganá el día',Math.min(h.hechos,h.meta)+' de '+h.meta+' hábitos',XP.dia]);
+    if(h.manTot>1) mis.push([h.arranque,'Arranque perfecto',h.manOk+' de '+h.manTot+' antes de salir de casa',XP.manana]);
+    mis.push([h.perfecto,'Día perfecto',h.ok+' de '+h.due+' hábitos',XP.perfecto]);
+  }
+  document.getElementById('gmMis').innerHTML='<div class="gm-h">Misiones de hoy</div><div class="gm-sub">Cada hábito te da '+XP.habito+' XP y cada actividad, '+XP.tarea+'.</div>'
+    +(mis.length?mis.map(function(m){ return '<div class="gm-mis'+(m[0]?' ok':'')+'"><div class="gm-tick"><svg viewBox="0 0 13 13"><polyline points="2,7 5,10 11,3"/></svg></div><div class="gm-mis-t">'+m[1]+'<span>'+(m[0]?'Cumplida':m[2])+'</span></div><div class="gm-xp">+'+m[3]+' XP</div></div>'; }).join('')
+    :'<div class="gm-mis"><div class="gm-mis-t">Hoy es día de descanso<span>No cortás la racha.</span></div></div>');
+
+  document.getElementById('gmRec').innerHTML='<div class="gm-h">Tus récords</div><div class="gm-stats">'
+    +'<div><b>'+G.racha+'</b><span>días ganados seguidos'+(G.mejorRacha>G.racha?'. Récord: '+G.mejorRacha:G.racha?'. ¡Es tu récord!':'')+'</span></div>'
+    +'<div><b>'+(G.mejorDia?G.mejorDia.n:0)+'</b><span>hábitos en tu mejor día'+(G.mejorDia?', el '+dDsp(G.mejorDia.fecha):'')+'</span></div>'
+    +'<div><b>'+(G.mejorSemana?G.mejorSemana.n:0)+'</b><span>hábitos en tu mejor semana'+(G.mejorSemana?', la del '+dDsp(G.mejorSemana.fecha):'')+'</span></div>'
+    +'<div><b>'+G.jefes+'</b><span>jefes vencidos en '+G.weeks.length+' semanas</span></div></div>';
+
+  document.getElementById('gmLog').innerHTML='<div class="gm-h">Logros</div><div class="gm-sub">'+G.logros.filter(function(a){return a.ok;}).length+' de '+G.logros.length+' desbloqueados</div><div class="gm-logros">'
+    +G.logros.map(function(a){ return '<div class="gm-logro'+(a.ok?' ok':'')+'"><div class="gm-ico" aria-hidden="true">'+a.i+'</div><b>'+a.n+'</b><span>'+a.d+'</span>'+(a.ok?'':barHTML(a.v,a.t)+'<span>'+a.v+' de '+a.t+'</span>')+'</div>'; }).join('')+'</div>';
+
+  // Festejos: solo cuando algo mejora con la app abierta, también si lo marcás por Telegram.
+  var p=gPrev; gPrev={xp:G.xp,nivel:G.nivel,sem:w.ini,ganada:w.ganada,hoy:TODAY,dia:h.ganado};
+  if(p&&G.xp>p.xp){
+    if(G.nivel>p.nivel) gamePop(shieldHTML(G.nivel),'¡Subiste al nivel '+G.nivel+'!',(G.nivel-1)%5===0&&G.nivel<=26?'Entraste a un mundo nuevo: '+G.mundo+'.':'Seguí así: faltan '+falta+' XP para el próximo.');
+    else if(w.ganada&&p.sem===w.ini&&!p.ganada) gamePop(jefeSVG(w.jefe,0),'¡Venciste '+aJefe(w.jefe.n)+'!','Ganaste la semana y sumaste '+XP.jefe+' XP.');
+    else if(h.ganado&&p.hoy===TODAY&&!p.dia) toast('¡Día ganado! +'+(G.xp-p.xp)+' XP','ok');
+    else toast('+'+(G.xp-p.xp)+' XP','ok');
+  }
+}
+function gamePop(art,tit,txt){
+  var o=document.querySelector('.gm-pop'); if(o) o.remove();
+  o=document.createElement('div'); o.className='gm-pop'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label',tit);
+  o.innerHTML='<div>'+art+'<h2>'+tit+'</h2><p>'+txt+'</p><button>Seguir</button></div>';
+  var close=function(){ o.remove(); document.removeEventListener('keydown',esc); }, esc=function(e){ if(e.key==='Escape') close(); };
+  o.addEventListener('click',function(e){ if(e.target===o||e.target.tagName==='BUTTON') close(); });
+  document.addEventListener('keydown',esc);
+  document.body.appendChild(o); o.querySelector('button').focus();
+}
+
 // ── STATS ──────────────────────────
 function rStats(){
-  var active=S.habits.filter(function(h){return h.activo;});
-  var ws=wkS(new Date()),wsS=fmt(ws),weS=fmt(new Date(ws.getTime()+6*86400000));
-  var wkMap={};active.forEach(function(h){wkMap[String(h.id)]=0;});
-  for(var dk in IDX.byDate){if(dk>=wsS&&dk<=weS)(IDX.byDate[dk]||[]).forEach(function(l){if(wkMap[l.habit_id]!==undefined)wkMap[l.habit_id]++;});}
-  var cont=document.getElementById('habitsSummary');
-  cont.innerHTML=active.map(function(h){
-    var streak=0,dd=new Date();
-    for(var i=0;i<365;i++){var dl=IDX.byDate[fmt(dd)];if(dl&&dl.length>0&&IDX.byHabitDate[fmt(dd)+'|'+String(h.id)]){streak++;dd.setDate(dd.getDate()-1);}else break;}
-    var wl=wkMap[String(h.id)]||0,wpct=Math.min(100,Math.round(wl/habitDays(h).length*100));
-    var bc=wpct>=80?'var(--accent)':wpct>=50?'var(--accent3)':'var(--amber)';
-    return '<div class="hs-row"><div class="hs-color" style="background:'+safeColor(h.color)+'"></div><div class="hs-name">'+escH(h.nombre)+'</div><div class="hs-streak">\ud83d\udd25'+streak+'</div><div class="hs-bar-wrap"><div class="hs-bar"><div class="hs-bar-fill" style="width:'+wpct+'%;background:'+bc+'"></div></div></div><div class="hs-pct" style="color:'+bc+'">'+wpct+'%</div></div>';
+  if(!G) return;
+  document.getElementById('habitsSummary').innerHTML=S.habits.filter(function(h){return h.activo&&G.habitos[String(h.id)];}).map(function(h){
+    var x=G.habitos[String(h.id)], pct=x.due?Math.round(x.ok/x.due*100):0;
+    var bc=pct>=80?'var(--accent)':pct>=50?'var(--accent3)':'var(--amber)';
+    return '<div class="hs-row"><div class="hs-color" style="background:'+safeColor(h.color)+'"></div><div class="hs-name">'+escH(h.nombre)+'</div><div class="hs-streak">'+(x.racha?'🔥'+x.racha:'')+'</div><div class="hs-bar-wrap"><div class="hs-bar"><div class="hs-bar-fill" style="width:'+pct+'%;background:'+bc+'"></div></div></div><div class="hs-pct" style="color:'+(x.due?'var(--text)':'var(--text2)')+'">'+(x.due?x.ok+'/'+x.due:'—')+'</div></div>';
   }).join('');
   rChart();
 }
 
+/** Últimas 8 semanas: barra = hábitos cumplidos, línea punteada = vida del jefe. */
 function rChart(){
-  var weeks=mW(S.vY,S.vM),cv=document.getElementById('wc'),wrap=cv.parentElement;
-  cv.width=wrap.clientWidth||300;cv.height=wrap.clientHeight||160;
-  var W=cv.width,H=cv.height,ctx=cv.getContext('2d');
-  ctx.clearRect(0,0,W,H);
-  var data=weeks.map(function(w){return w.days.reduce(function(s,ds){return s+(IDX.byDate[ds]||[]).length;},0);});
-  var PL=28,PR=16,PT=16,PB=24,cW=W-PL-PR,cH=H-PT-PB,nW=weeks.length||1;
-  var active=S.habits.filter(function(h){return h.activo;});
-  var mx=Math.ceil(active.reduce(function(s,h){return s+habitDays(h).length;},0)/2)*2||2;
-  ctx.save();ctx.setLineDash([2,4]);ctx.lineWidth=1;
-  for(var gi=0;gi<=3;gi++){
-    var gy=PT+(gi/3)*cH;ctx.strokeStyle='rgba(17,17,17,.07)';ctx.beginPath();ctx.moveTo(PL,gy);ctx.lineTo(W-PR,gy);ctx.stroke();
-    ctx.fillStyle='rgba(82,82,91,.6)';ctx.font='9px Inter,sans-serif';ctx.textAlign='right';ctx.fillText(Math.round(mx*(1-gi/3)),PL-4,gy+3);
-  }
-  ctx.restore();
-  var pts=data.map(function(v,i){return{x:PL+(i+.5)*(cW/nW),y:PT+cH-(v/mx)*cH};});
-  var bw=(cW/nW)*.45;
-  data.forEach(function(v,i){
-    if(!v)return;var bH=(v/mx)*cH,bx=PL+(i+.5)*(cW/nW)-bw/2,by=PT+cH-bH;
-    ctx.save();ctx.fillStyle='rgba(27,67,50,.1)';ctx.beginPath();ctx.rect(bx,by,bw,bH);ctx.fill();ctx.restore();
+  if(!G) return;
+  var cv=document.getElementById('wc'), wrap=cv.parentElement, W=wrap.clientWidth||300, H=wrap.clientHeight||160, R=window.devicePixelRatio||1;
+  cv.width=W*R; cv.height=H*R; cv.style.width=W+'px'; cv.style.height=H+'px';
+  var ctx=cv.getContext('2d'); ctx.scale(R,R);
+  var ws=G.weeks.slice(-8), PT=20, PB=22, cH=H-PT-PB, slot=W/ws.length, bw=Math.min(48,slot*.6);
+  var mx=Math.max.apply(null,ws.map(function(w){return Math.max(w.n,w.meta);}));
+  ctx.textAlign='center';
+  ws.forEach(function(w,i){
+    var cx=slot*(i+.5), bh=w.n/mx*cH, y=PT+cH-bh, my=PT+cH-w.meta/mx*cH;
+    ctx.fillStyle=w.ganada?'#1B4332':'#B7D8C6'; ctx.fillRect(cx-bw/2,y,bw,bh);
+    ctx.strokeStyle='#D97706'; ctx.lineWidth=2; ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(cx-bw/2-4,my); ctx.lineTo(cx+bw/2+4,my); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='#111111'; ctx.font='600 12px Inter,sans-serif'; ctx.fillText(w.n,cx,Math.min(y,Math.abs(my-y)<14?my:y)-6);
+    ctx.fillStyle='#52525B'; ctx.font='11px Inter,sans-serif'; ctx.fillText(i===ws.length-1?'Ahora':dDsp(w.ini),cx,H-6);
   });
-  if(pts.length>1){
-    ctx.save();ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
-    for(var pi=1;pi<pts.length;pi++){var cp=(pts[pi-1].x+pts[pi].x)/2;ctx.bezierCurveTo(cp,pts[pi-1].y,cp,pts[pi].y,pts[pi].x,pts[pi].y);}
-    ctx.lineTo(pts[pts.length-1].x,PT+cH);ctx.lineTo(pts[0].x,PT+cH);ctx.closePath();
-    var ag=ctx.createLinearGradient(0,PT,0,PT+cH);ag.addColorStop(0,'rgba(27,67,50,.15)');ag.addColorStop(1,'rgba(27,67,50,.01)');
-    ctx.fillStyle=ag;ctx.fill();ctx.restore();
-    ctx.save();ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
-    for(var pi2=1;pi2<pts.length;pi2++){var cp2=(pts[pi2-1].x+pts[pi2].x)/2;ctx.bezierCurveTo(cp2,pts[pi2-1].y,cp2,pts[pi2].y,pts[pi2].x,pts[pi2].y);}
-    ctx.strokeStyle='#1B4332';ctx.lineWidth=2;ctx.stroke();ctx.restore();
-  }
-  var mxi=data.indexOf(Math.max.apply(null,data));
-  if(data[mxi]>0){
-    var mp=pts[mxi];
-    ctx.save();ctx.beginPath();ctx.arc(mp.x,mp.y,5,0,Math.PI*2);ctx.strokeStyle='#1B4332';ctx.lineWidth=2;ctx.fillStyle='white';ctx.fill();ctx.stroke();ctx.restore();
-    ctx.fillStyle='#1B4332';ctx.font='bold 9px Inter,sans-serif';ctx.textAlign='center';ctx.fillText(data[mxi],mp.x,mp.y-10);
-  }
-  pts.forEach(function(pt,i){ctx.fillStyle='rgba(82,82,91,.6)';ctx.font='9px Inter,sans-serif';ctx.textAlign='center';ctx.fillText(weeks[i].label,pt.x,H-PB+13);});
-  var badge=document.getElementById('mobTrendBadge');
-  if(badge&&data.length>=2){
-    var cur=data[data.length-1],prev=data[data.length-2];
-    var diff=cur-prev,pct=prev>0?Math.round((diff/prev)*100):(cur>0?100:0);
-    var cls=diff>0?'trend-up':diff<0?'trend-dn':'trend-eq';
-    var arrow=diff>0?'\u2191':diff<0?'\u2193':'\u2192';
-    badge.innerHTML='<span class="trend-badge '+cls+'">'+arrow+' '+(diff>=0?'+':'')+pct+'% vs sem anterior</span>';
-  } else if(badge) badge.innerHTML='';
+  // Compara con la semana pasada hasta el mismo día, para que sea justo.
+  var b=document.getElementById('mobTrendBadge'), mon=G.semana.ini, cur=0, ant=0;
+  for(var ds=mon;ds<=TODAY;ds=addD(ds,1)){ cur+=(G.days[ds]||{hechos:0}).hechos; ant+=(G.days[addD(ds,-7)]||{hechos:0}).hechos; }
+  var dif=cur-ant;
+  b.innerHTML=G.weeks.length<2?'':'<span class="trend-badge '+(dif>0?'trend-up':dif<0?'trend-dn':'trend-eq')+'">'+cur+' esta semana, '+ant+' la pasada a esta altura</span>';
 }
 
 // ── SELECTOR DE DÍAS (formularios de hábito) ──────────────────────────
