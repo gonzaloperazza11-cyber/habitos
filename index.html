@@ -855,7 +855,7 @@ input,select,textarea{font-size:16px !important}
 
 <div class="tz" id="tz"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script>
 // ── GOOGLE OAUTH + CALENDAR ──────────────────────────
 var GCLIENT_ID  = '877560216673-cn4of9s2hj0u885aaluefo1201krljsr.apps.googleusercontent.com';
@@ -1208,6 +1208,10 @@ var DIAS_KEYS = ['L','M','X','J','V','S','D'];
 var DIAS_FULL = {L:'Lunes',M:'Martes',X:'Miércoles',J:'Jueves',V:'Viernes',S:'Sábado',D:'Domingo'};
 var ALL_DAYS  = ['L','M','X','J','V','S','D'];
 function keyForDate(d){ var dow=(d.getDay()+6)%7; return DIAS_KEYS[dow]; }
+// Escape any stored text before putting it into innerHTML (prevents XSS).
+function escH(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+// Only plain CSS colors (hex, names, rgb(), var()) reach style attributes.
+function safeColor(v){ v=String(v||''); return /^[#\w(),.%\s-]+$/.test(v) ? v : '#A1A1AA'; }
 function habitDays(h){ return (h.dias_semana && h.dias_semana.length) ? h.dias_semana : ALL_DAYS; }
 function getCurrentWeekDates(){
   var now = new Date(); var dow=(now.getDay()+6)%7;
@@ -1479,9 +1483,9 @@ function rHoy() {
       el.className='habit-row'+(done?' done':'');
       el.dataset.hid=String(h.id);
       el.innerHTML=
-        '<div class="habit-color-bar" style="background:'+h.color+'"></div>'
-        +'<div class="habit-info"><div class="habit-name">'+h.nombre+'</div>'
-        +'<div class="habit-freq-pill">'+(h.hora?h.hora+' \u00B7 ':'')+wl+'/'+habitDays(h).length+'\u00D7</div></div>'
+        '<div class="habit-color-bar" style="background:'+safeColor(h.color)+'"></div>'
+        +'<div class="habit-info"><div class="habit-name">'+escH(h.nombre)+'</div>'
+        +'<div class="habit-freq-pill">'+(h.hora?escH(h.hora)+' \u00B7 ':'')+wl+'/'+habitDays(h).length+'\u00D7</div></div>'
         +'<div class="habit-check"><svg viewBox="0 0 13 13"><polyline points="2,7 5,10 11,3"/></svg></div>';
       frag.appendChild(el);
     });
@@ -1502,9 +1506,9 @@ function rHoy() {
       var el=document.createElement('div');
       el.className='habit-row rest';
       el.innerHTML=
-        '<div class="habit-color-bar" style="background:'+h.color+'"></div>'
-        +'<div class="habit-info"><div class="habit-name">'+h.nombre+'</div>'
-        +'<div class="habit-freq-pill">Programado: '+habitDays(h).join(' \u00B7 ')+'</div></div>'
+        '<div class="habit-color-bar" style="background:'+safeColor(h.color)+'"></div>'
+        +'<div class="habit-info"><div class="habit-name">'+escH(h.nombre)+'</div>'
+        +'<div class="habit-freq-pill">Programado: '+escH(habitDays(h).join(' \u00B7 '))+'</div></div>'
         +'<div class="rest-tag">Descanso</div>';
       restCont.appendChild(el);
     });
@@ -1636,13 +1640,13 @@ function oDS(ds){
         var cat=t.categoria||'Personal';
         var catColors={'Personal':'#7C3AED','Facultad':'#1D4ED8','Trabajo':'#047857','Emprendimiento':'#B45309'};
         var catBgs={'Personal':'#EDE9FE','Facultad':'#DBEAFE','Trabajo':'#D1FAE5','Emprendimiento':'#FEF3C7'};
-        return '<div onclick="closeDaySheet();oEditTask(\''+t.id+'\')" style="display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--surface);border-radius:12px;border:1px solid var(--border);cursor:pointer'+(t.completada?';opacity:.5':'')+'">'
+        return '<div data-tid="'+escH(t.id)+'" onclick="closeDaySheet();oEditTask(this.dataset.tid)" style="display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--surface);border-radius:12px;border:1px solid var(--border);cursor:pointer'+(t.completada?';opacity:.5':'')+'">'
           +'<div style="width:20px;height:20px;border-radius:6px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:'+(t.completada?'var(--accent)':'transparent')+';border-color:'+(t.completada?'var(--accent)':'var(--border)')+'"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" style="opacity:'+(t.completada?'1':'0')+'"><polyline points="2,6 5,9 10,3"/></svg></div>'
           +'<div style="flex:1;min-width:0">'
-          +'<div style="font-size:14px;font-weight:500;'+(t.completada?'text-decoration:line-through;':'')+'white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+( t.titulo||'Sin t\u00edtulo')+'</div>'
+          +'<div style="font-size:14px;font-weight:500;'+(t.completada?'text-decoration:line-through;':'')+'white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+escH(t.titulo||'Sin t\u00edtulo')+'</div>'
           +'<div style="display:flex;gap:6px;margin-top:3px;align-items:center">'
-          +'<span style="font-size:11px;font-weight:600;padding:1px 8px;border-radius:99px;background:'+(catBgs[cat]||'#F3F4F6')+';color:'+(catColors[cat]||'#374151')+'">'+cat+'</span>'
-          +(t.detalle?'<span style="font-size:11px;color:var(--text3)">'+t.detalle+'</span>':'')
+          +'<span style="font-size:11px;font-weight:600;padding:1px 8px;border-radius:99px;background:'+(catBgs[cat]||'#F3F4F6')+';color:'+(catColors[cat]||'#374151')+'">'+escH(cat)+'</span>'
+          +(t.detalle?'<span style="font-size:11px;color:var(--text3)">'+escH(t.detalle)+'</span>':'')
           +'</div></div>'
           +'<div style="color:var(--text3);font-size:16px;flex-shrink:0">&#x203A;</div>'
           +'</div>';
@@ -1687,10 +1691,10 @@ function rTasks(){
     var div=document.createElement('div');
     div.className='task-card'+(t.completada?' t-done':'');
     div.innerHTML=
-      '<div class="tc-check'+(t.completada?' on':'')+'" id="chk-'+t.id+'"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div>'
-      +'<div class="tc-body"><div class="tc-title">'+titulo+'</div>'
-      +'<div class="tc-meta"><span class="tc-badge '+st.c+'">'+st.l+'</span>'+(fecha?'<span class="tc-date">'+dDsp(fecha)+'</span>':'')+'<span class="tc-cat '+cat+'">'+cat+'</span>'
-      +(t.detalle?'<span style="font-size:12px;color:var(--text3)">'+t.detalle+'</span>':'')+'</div></div>'
+      '<div class="tc-check'+(t.completada?' on':'')+'" id="chk-'+escH(t.id)+'"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div>'
+      +'<div class="tc-body"><div class="tc-title">'+escH(titulo)+'</div>'
+      +'<div class="tc-meta"><span class="tc-badge '+st.c+'">'+st.l+'</span>'+(fecha?'<span class="tc-date">'+escH(dDsp(fecha))+'</span>':'')+'<span class="tc-cat '+escH(cat)+'">'+escH(cat)+'</span>'
+      +(t.detalle?'<span style="font-size:12px;color:var(--text3)">'+escH(t.detalle)+'</span>':'')+'</div></div>'
       +'<div style="color:var(--text3);font-size:18px;padding:0 2px;flex-shrink:0">&#x203A;</div>';
     div.querySelector('.tc-check').addEventListener('click', function(e){ e.stopPropagation(); togT(t.id, !t.completada); });
     div.addEventListener('click', function(){ oEditTask(t.id); });
@@ -1854,7 +1858,7 @@ function rStats(){
     for(var i=0;i<365;i++){var dl=IDX.byDate[fmt(dd)];if(dl&&dl.length>0&&IDX.byHabitDate[fmt(dd)+'|'+String(h.id)]){streak++;dd.setDate(dd.getDate()-1);}else break;}
     var wl=wkMap[String(h.id)]||0,wpct=Math.min(100,Math.round(wl/habitDays(h).length*100));
     var bc=wpct>=80?'var(--accent)':wpct>=50?'var(--accent3)':'var(--amber)';
-    return '<div class="hs-row"><div class="hs-color" style="background:'+h.color+'"></div><div class="hs-name">'+h.nombre+'</div><div class="hs-streak">\ud83d\udd25'+streak+'</div><div class="hs-bar-wrap"><div class="hs-bar"><div class="hs-bar-fill" style="width:'+wpct+'%;background:'+bc+'"></div></div></div><div class="hs-pct" style="color:'+bc+'">'+wpct+'%</div></div>';
+    return '<div class="hs-row"><div class="hs-color" style="background:'+safeColor(h.color)+'"></div><div class="hs-name">'+escH(h.nombre)+'</div><div class="hs-streak">\ud83d\udd25'+streak+'</div><div class="hs-bar-wrap"><div class="hs-bar"><div class="hs-bar-fill" style="width:'+wpct+'%;background:'+bc+'"></div></div></div><div class="hs-pct" style="color:'+bc+'">'+wpct+'%</div></div>';
   }).join('');
   rChart();
 }
@@ -1969,11 +1973,11 @@ function rMHL(){
     wrap.className='mh-swipe-wrap';
     wrap.dataset.id=h.id;
     wrap.innerHTML='<div class="mh-trash-bg"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></div>'
-      +'<div class="mh-item" data-id="'+h.id+'">'
+      +'<div class="mh-item" data-id="'+escH(h.id)+'">'
       +'<div class="mh-drag"><span></span><span></span><span></span></div>'
-      +'<div class="mh-dot" style="background:'+h.color+'"></div>'
-      +'<div class="mh-name">'+h.nombre+'</div>'
-      +'<div class="mh-days">'+habitDays(h).join(' ')+'</div>'
+      +'<div class="mh-dot" style="background:'+safeColor(h.color)+'"></div>'
+      +'<div class="mh-name">'+escH(h.nombre)+'</div>'
+      +'<div class="mh-days">'+escH(habitDays(h).join(' '))+'</div>'
       +'<button class="mh-tog'+(h.activo?' on':'')+'">'+(h.activo?'Activo':'Inactivo')+'</button>'
       +'</div>';
     wrap.querySelector('.mh-tog').addEventListener('click',function(e){ e.stopPropagation(); togHA(h.id,!h.activo); });
@@ -2263,7 +2267,7 @@ function rKbCards() {
     }
     var footerHTML = '<div class="kb-card-footer">';
     footerHTML += k.fecha_vencimiento
-      ? '<div class="kb-card-due '+kbUrgClass(k.fecha_vencimiento)+'"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>'+kbUrgLabel(k.fecha_vencimiento)+'</div>'
+      ? '<div class="kb-card-due '+kbUrgClass(k.fecha_vencimiento)+'"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>'+escH(kbUrgLabel(k.fecha_vencimiento))+'</div>'
       : '<div></div>';
     footerHTML += k.descripcion
       ? '<div class="kb-card-note"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>Notas</div>'
@@ -2272,10 +2276,10 @@ function rKbCards() {
 
     card.innerHTML =
       '<div class="kb-card-top">'
-      +'<div class="kb-card-title'+(k.estado==='done'?' tdone':'')+'">'+k.titulo+'</div>'
+      +'<div class="kb-card-title'+(k.estado==='done'?' tdone':'')+'">'+escH(k.titulo)+'</div>'
       +'<button class="kb-card-del">&#x2715;</button>'
       +'</div>'
-      +(k.descripcion?'<div class="kb-card-desc">'+k.descripcion+'</div>':'')
+      +(k.descripcion?'<div class="kb-card-desc">'+escH(k.descripcion)+'</div>':'')
       + progressHTML
       + footerHTML;
 
@@ -2355,7 +2359,7 @@ function renderKbSubtasks(k) {
     item.className = 'subtask-item';
     item.innerHTML =
       '<div class="subtask-check'+(s.done?' done':'')+'"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div>'
-      +'<input class="subtask-input'+(s.done?' done-text':'')+'" value="'+s.texto.replace(/"/g,'&quot;')+'">'
+      +'<input class="subtask-input'+(s.done?' done-text':'')+'" value="'+escH(s.texto)+'">'
       +'<button class="subtask-del">&#x2715;</button>';
     item.querySelector('.subtask-check').addEventListener('click',function(){
       s.done = !s.done;
@@ -2449,7 +2453,7 @@ function renderKbNewSubtasks(){
   kbNewSubtasks.forEach(function(s,i){
     var row=document.createElement('div');
     row.className='subtask-item';
-    row.innerHTML='<div class="subtask-check"></div><div class="subtask-input" style="pointer-events:none">'+s.texto+'</div><button class="subtask-del">&#x2715;</button>';
+    row.innerHTML='<div class="subtask-check"></div><div class="subtask-input" style="pointer-events:none">'+escH(s.texto)+'</div><button class="subtask-del">&#x2715;</button>';
     row.querySelector('.subtask-del').addEventListener('click',function(){ kbNewSubtasks.splice(i,1); renderKbNewSubtasks(); });
     cont.appendChild(row);
   });
@@ -2585,14 +2589,14 @@ function updateTaskFilterBtn() {
   taskActiveCats.forEach(function(cat){
     var c=document.createElement('div');
     c.style.cssText='display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--accentbg);color:var(--accent);border:1px solid var(--accent3);white-space:nowrap;cursor:pointer;flex-shrink:0';
-    c.innerHTML=cat+' <span style="opacity:.7">&#x2715;</span>';
+    c.innerHTML=escH(cat)+' <span style="opacity:.7">&#x2715;</span>';
     c.addEventListener('click',function(){ taskActiveCats.delete(cat); rTasks(); updateTaskFilterBtn(); });
     fc.appendChild(c);
   });
   taskActiveHashes.forEach(function(h){
     var c=document.createElement('div');
     c.style.cssText='display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#EDE9FE;color:#6D28D9;border:1px solid #C4B5FD;white-space:nowrap;cursor:pointer;flex-shrink:0';
-    c.innerHTML=h+' <span style="opacity:.7">&#x2715;</span>';
+    c.innerHTML=escH(h)+' <span style="opacity:.7">&#x2715;</span>';
     c.addEventListener('click',function(){ taskActiveHashes.delete(h); rTasks(); updateTaskFilterBtn(); });
     fc.appendChild(c);
   });
