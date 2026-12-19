@@ -19,7 +19,11 @@ const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const SELF_URL = `${SUPABASE_URL}/functions/v1/telegram-bot`;
 // Optional: enables voice notes and natural-language messages. Without it, texts are saved as notes.
 const GEMINI_KEY = Deno.env.get('GEMINI_API_KEY');
-const GEMINI_MODEL = Deno.env.get('GEMINI_MODEL') || 'gemini-3.5-flash';
+// Se prueban en orden: si el primero falla o no contesta a tiempo, sigue el otro.
+const GEMINI_MODELS = [
+  { id: Deno.env.get('GEMINI_MODEL') || 'gemini-3.5-flash-lite', ms: 20000 },
+  { id: 'gemini-3.6-flash', ms: 35000 },
+];
 const TZ = 'America/Montevideo';
 const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const DIAS_LARGO = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
@@ -102,6 +106,7 @@ const webhookSecret = async () => (await sha256hex('whsec:' + TOKEN)).slice(0, 4
 async function tg(method: string, body: Record<string, unknown>) {
   const r = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    signal: AbortSignal.timeout(15000),
   });
   const j = await r.json();
   if (!j.ok && !String(j.description || '').includes('message is not modified')) console.error(method, j.description);
@@ -657,7 +662,8 @@ async function onMessage(msg: any) {
     return;
   }
 
-  await tg('sendChatAction', { chat_id: chatId, action: 'typing' });
+  if (voice) await send(chatId, '🎙️ Recibí tu audio, dame unos segundos…');
+  else await tg('sendChatAction', { chat_id: chatId, action: 'typing' });
   let audio: { mime: string; data: string } | undefined;
   if (voice) {
     if ((voice.file_size || 0) > 15 * 1024 * 1024) return send(chatId, 'Ese audio es muy largo. Probá con uno más corto 🙏');
@@ -666,7 +672,7 @@ async function onMessage(msg: any) {
   const r = await interpret(u, now.fecha, now.min, text, audio, esperandoPrio);
   if (!r) {
     if (text) { await appendNote(u.user_id, now.fecha, now.min, text); return send(chatId, '📝 No te entendí del todo, pero lo guardé como nota.'); }
-    return send(chatId, 'No pude entender el audio 😕 ¿Probás de nuevo o me lo escribís?');
+    return send(chatId, 'No pude procesar el audio 😕 ¿Probás de nuevo o me lo escribís?');
   }
   await applyInterpretation(u, now.fecha, now.min, r, !!voice);
 }
@@ -686,7 +692,7 @@ async function savePriority(u: BotUser, fecha: string, prioridad: string) {
 // ── Gemini: audio + natural language ─────────────────────────────────────
 async function downloadAudio(fileId: string, mime: string) {
   const f = await tg('getFile', { file_id: fileId });
-  const res = await fetch(`https://api.telegram.org/file/bot${TOKEN}/${f.result.file_path}`);
+  const res = await fetch(`https://api.telegram.org/file/bot${TOKEN}/${f.result.file_path}`, { signal: AbortSignal.timeout(20000) });
   const bytes = new Uint8Array(await res.arrayBuffer());
   let bin = '';
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
@@ -731,20 +737,28 @@ Usá solo ids que estén en las listas. Si algo es ambiguo no lo marques y pregu
 
   const parts: unknown[] = [{ text: prompt }];
   if (audio) parts.push({ inline_data: { mime_type: audio.mime, data: audio.data } });
-  try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_KEY! },
-      body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0.2 } }),
-    });
-    const j = await res.json();
-    if (!res.ok) { console.error('gemini', res.status, JSON.stringify(j).slice(0, 300)); return null; }
-    const out = j.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || '').join('') || '';
-    return JSON.parse(out.replace(/^```(json)?|```$/g, '').trim()) as Interp;
-  } catch (e) {
-    console.error('gemini', e);
-    return null;
+  for (const m of GEMINI_MODELS) {
+    const t0 = Date.now();
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m.id}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_KEY! },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts }],
+          generationConfig: { responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'minimal' } },
+        }),
+        signal: AbortSignal.timeout(m.ms),
+      });
+      const j = await res.json();
+      console.log('gemini', m.id, res.status, Date.now() - t0, 'ms');
+      if (!res.ok) { console.error('gemini', m.id, JSON.stringify(j).slice(0, 300)); continue; }
+      const out = j.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || '').join('') || '';
+      return JSON.parse(out.replace(/^```(json)?|```$/g, '').trim()) as Interp;
+    } catch (e) {
+      console.error('gemini', m.id, Date.now() - t0, 'ms', String(e));
+    }
   }
+  return null;
 }
 
 async function applyInterpretation(u: BotUser, fecha: string, min: number, r: Interp, fromVoice: boolean) {
@@ -855,6 +869,14 @@ async function onCallback(q: any) {
   await tg('editMessageReplyMarkup', { chat_id: chatId, message_id: q.message.message_id, reply_markup: markup });
 }
 
+/** Corre después de contestarle a Telegram: si se demora, Telegram no reenvía el mensaje. */
+async function handleMessage(msg: any) {
+  try { await onMessage(msg); } catch (e) {
+    console.error('mensaje', e);
+    await send(msg.chat.id, 'Algo falló de mi lado y no pude procesar tu mensaje 😕 Probá de nuevo en un rato.').catch(() => {});
+  }
+}
+
 // ── Entry ────────────────────────────────────────────────────────────────
 Deno.serve(async (req) => {
   const url = new URL(req.url);
@@ -888,7 +910,7 @@ Deno.serve(async (req) => {
     }
     const update = await req.json();
     if (update.callback_query) await onCallback(update.callback_query);
-    else if (update.message) await onMessage(update.message);
+    else if (update.message) (globalThis as any).EdgeRuntime.waitUntil(handleMessage(update.message));
     return new Response('ok');
   } catch (e) {
     console.error(e);
