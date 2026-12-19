@@ -175,6 +175,185 @@ function pendingItems(day: Awaited<ReturnType<typeof loadDay>>, momentos: string
   return items;
 }
 
+// ── Juego (niveles, jefe semanal, récords) ───────────────────────────────
+// Entre las marcas, el motor es copia textual del de index.html: si cambia uno, hay que
+// actualizar el otro, o el bot y la app van a mostrar números distintos.
+const addD = addDays;
+const monOf = (ds: string) => addDays(ds, -dowOf(ds));
+const fmt = (d: Date) => localNow(d).fecha;
+const keyForDate = (d: Date) => DIAS[(d.getDay() + 6) % 7];
+const habitDays = (h: any): string[] => (h.dias_semana && h.dias_semana.length ? h.dias_semana : DIAS);
+// <motor>
+var XP = { habito:10, tarea:15, manana:15, dia:20, perfecto:30, jefe:100 };
+var MUNDOS = ['El Despertar','Valle del Envión','Montaña de la Constancia','Ciudad del Foco','Mar Abierto','La Cumbre'];
+var JEFES = [
+  {n:'Don Después',f:'Siempre te promete que mañana sí.',c:'#7C3AED'},
+  {n:'La Niebla del Scroll',f:'Te roba una hora sin que te des cuenta.',c:'#0369A1'},
+  {n:'El Sillón Eterno',f:'Te abraza y no te suelta.',c:'#B45309'},
+  {n:'Cinco Minutitos Más',f:'Vive adentro de tu despertador.',c:'#BE123C'},
+  {n:'La Gran Excusa',f:'Siempre tiene una razón perfecta.',c:'#0F766E'},
+  {n:'El Caos',f:'Se alimenta de las cosas a medias.',c:'#4D7C0F'}
+];
+
+/** XP para pasar del nivel n al n+1. */
+function xpNivel(n){ return 150+50*(n-1); }
+
+function gameCalc(habits, log, tasks, holidays, today){
+  var byDay={}, first={}, ids={}, free={};
+  habits.forEach(function(h){ ids[String(h.id)]=true; });
+  holidays.forEach(function(h){ free[h.fecha]=true; });
+  var start=today;
+  log.forEach(function(l){
+    var id=String(l.habit_id);
+    if(!ids[id]||!l.fecha||l.fecha>today) return;
+    (byDay[l.fecha]=byDay[l.fecha]||{})[id]=true;   // un registro por hábito y día
+    if(!first[id]||l.fecha<first[id]) first[id]=l.fecha;
+    if(l.fecha<start) start=l.fecha;
+  });
+  // Un hábito cuenta desde que existe, para no castigar los nuevos.
+  var since={};
+  habits.forEach(function(h){
+    var id=String(h.id), c=h.created_at?fmt(new Date(h.created_at)):start;
+    since[id]=first[id]&&first[id]<c?first[id]:c;
+  });
+  function dueOn(ds){
+    var k=keyForDate(new Date(ds+'T12:00:00'));
+    return habits.filter(function(h){ return h.activo&&habitDays(h).indexOf(k)!==-1&&since[String(h.id)]<=ds; });
+  }
+  var g={days:{},weeks:[],xp:0,hechos:0,ganados:0,perfectos:0,racha:0,mejorRacha:0,mejorDia:null,mejorSemana:null,jefes:0}, run=0, wk=null;
+  for(var ds=start,n=0; ds<=today&&n<4000; ds=addD(ds,1),n++){
+    var done=byDay[ds]||{}, due=dueOn(ds), hechos=Object.keys(done).length;
+    var ok=due.filter(function(h){return done[String(h.id)];}).length;
+    var man=due.filter(function(h){return h.momento==='manana';});
+    var d={due:due.length,ok:ok,hechos:hechos,meta:Math.ceil(due.length/2)};
+    d.manTot=man.length; d.manOk=man.filter(function(h){return done[String(h.id)];}).length;
+    d.descanso=!due.length||(free[ds]&&!hechos);
+    d.ganado=due.length>0&&hechos>=d.meta;
+    d.perfecto=due.length>0&&ok===due.length;
+    d.arranque=d.manTot>1&&d.manOk===d.manTot;
+    d.xp=hechos*XP.habito+(d.ganado?XP.dia:0)+(d.perfecto?XP.perfecto:0)+(d.arranque?XP.manana:0);
+    g.days[ds]=d; g.xp+=d.xp; g.hechos+=hechos;
+    if(d.ganado){ g.ganados++; run++; } else if(!d.descanso&&ds!==today) run=0;
+    if(d.perfecto) g.perfectos++;
+    g.mejorRacha=Math.max(g.mejorRacha,run);
+    if(hechos&&(!g.mejorDia||hechos>g.mejorDia.n)) g.mejorDia={n:hechos,fecha:ds};
+    var m=monOf(ds);
+    if(!wk||wk.ini!==m){ wk={ini:m,n:0}; g.weeks.push(wk); }
+    wk.n+=hechos;
+  }
+  g.racha=run;
+  // Jefe semanal: superar en 20% lo de la semana anterior (mínimo 8, máximo 80% de lo posible).
+  g.weeks.forEach(function(w,i){
+    var tot=0; for(var j=0;j<7;j++) tot+=dueOn(addD(w.ini,j)).length;
+    var prev=i?g.weeks[i-1].n:0;
+    w.meta=Math.max(1,Math.min(Math.max(8,Math.ceil(prev*1.2)),Math.max(1,Math.floor(tot*.8))));
+    w.ganada=w.n>=w.meta;
+    w.jefe=JEFES[Math.round(new Date(w.ini+'T12:00:00').getTime()/604800000)%JEFES.length];
+    if(w.ganada){ g.jefes++; g.xp+=XP.jefe; }
+    if(w.n&&(!g.mejorSemana||w.n>g.mejorSemana.n)) g.mejorSemana={n:w.n,fecha:w.ini};
+  });
+  g.tareas=tasks.filter(function(t){return t.completada;}).length;
+  g.xp+=g.tareas*XP.tarea;
+  g.nivel=1; var left=g.xp;
+  while(left>=xpNivel(g.nivel)){ left-=xpNivel(g.nivel); g.nivel++; }
+  g.enNivel=left; g.paraNivel=xpNivel(g.nivel);
+  g.mundo=MUNDOS[Math.min(Math.floor((g.nivel-1)/5),MUNDOS.length-1)];
+  g.hoy=g.days[today]; g.semana=g.weeks[g.weeks.length-1];
+  // Por hábito: racha en los días que toca (hoy no corta) y semana hasta hoy.
+  g.habitos={};
+  habits.forEach(function(h){
+    var id=String(h.id),r=0,x=today,wdue=0,wok=0,mon=monOf(today);
+    for(;x>=since[id]&&x>=start;x=addD(x,-1)){
+      if(habitDays(h).indexOf(keyForDate(new Date(x+'T12:00:00')))===-1||(free[x]&&!(byDay[x]||{})[id])) continue;
+      if((byDay[x]||{})[id]) r++; else if(x!==today) break;
+    }
+    for(x=mon;x<=today;x=addD(x,1)){
+      var yes=!!(byDay[x]||{})[id];
+      if(yes) wok++;
+      if(yes||(since[id]<=x&&habitDays(h).indexOf(keyForDate(new Date(x+'T12:00:00')))!==-1)) wdue++;
+    }
+    g.habitos[id]={racha:r,ok:wok,due:wdue};
+  });
+  g.logros=[
+    ['🌱','Primer paso','Registrá tu primer hábito',g.hechos,1],
+    ['☀️','Día ganado','Cumplí la mitad de un día',g.ganados,1],
+    ['🔥','En racha','3 días ganados seguidos',g.mejorRacha,3],
+    ['⚔️','Cazador','Vencé a 3 jefes semanales',g.jefes,3],
+    ['💯','Centenario','100 hábitos cumplidos',g.hechos,100],
+    ['💎','Impecable','Un día perfecto',g.perfectos,1],
+    ['🛡️','Imparable','7 días ganados seguidos',g.mejorRacha,7],
+    ['👑','Leyenda','500 hábitos cumplidos',g.hechos,500]
+  ].map(function(a){ return {i:a[0],n:a[1],d:a[2],v:Math.min(a[3],a[4]),t:a[4],ok:a[3]>=a[4]}; });
+  return g;
+}
+
+function aJefe(n){ return n.indexOf("El ")===0?"al "+n.slice(3):"a "+n; }
+// </motor>
+
+async function allRows(table: string, uid: string, cols: string): Promise<any[]> {
+  const out: any[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db.from(table).select(cols).eq('user_id', uid).order('id').range(from, from + 999);
+    if (error) throw new Error(table + ': ' + error.message);
+    out.push(...data!);
+    if (data!.length < 1000) return out;
+  }
+}
+/** Partida a hoy y a ayer: comparar las dos dice qué se logró hoy. */
+async function loadGame(uid: string, fecha: string) {
+  const [habits, log, tasks, holidays] = await Promise.all([
+    allRows('habits', uid, '*'), allRows('log', uid, 'fecha,habit_id'), allRows('tasks', uid, 'completada'), allRows('holidays', uid, 'fecha'),
+  ]);
+  if (!habits.length) return null;
+  return {
+    hoy: gameCalc(habits, log, tasks, holidays, fecha) as any,
+    ayer: gameCalc(habits, log, tasks, holidays, addDays(fecha, -1)) as any,
+  };
+}
+/** El juego es un extra: si falla, el mensaje del día sale igual, sin esta parte. */
+async function gameText(uid: string, fecha: string, build: (g: any, ayer: any, fecha: string) => string) {
+  try {
+    const p = await loadGame(uid, fecha);
+    return p ? build(p.hoy, p.ayer, fecha) : '';
+  } catch (e) { console.error('juego', e); return ''; }
+}
+const golpes = (n: number) => `<b>${n} golpe${n === 1 ? '' : 's'}</b>`;
+const nivelLine = (g: any) => `🎮 <b>Nivel ${g.nivel}</b> · ${g.mundo}\nFaltan ${g.paraNivel - g.enNivel} XP para el nivel ${g.nivel + 1}.`;
+
+function bossLine(g: any, fecha: string) {
+  const w = g.semana, resta = w.meta - w.n, dias = 6 - dowOf(fecha);
+  if (w.ganada) return `⚔️ Ya venciste ${aJefe(w.jefe.n)}: ${w.n} golpes y necesitabas ${w.meta}.`;
+  const plazo = dias === 0 ? 'Hoy es el último día.' : dias === 1 ? 'Te queda mañana.' : `Te quedan ${dias} días después de hoy.`;
+  return `⚔️ <b>${w.jefe.n}</b>: te falta${resta === 1 ? '' : 'n'} ${golpes(resta)} para vencerlo. ${plazo}`;
+}
+/** Lunes a la mañana: cómo terminó la semana pasada y quién es el jefe nuevo. */
+function bossIntro(g: any, ayer: any) {
+  const w = g.semana, v = ayer.semana;
+  let txt = '';
+  if (g.weeks.length > 1) {
+    txt += v.ganada ? `🏆 La semana pasada venciste ${aJefe(v.jefe.n)} con ${v.n} golpes.\n\n`
+      : `La semana pasada se te escapó <b>${v.jefe.n}</b> por ${golpes(v.meta - v.n)}. Esta semana vas por la revancha.\n\n`;
+  }
+  return txt + `⚔️ <b>Jefe de la semana: ${w.jefe.n}</b>\n<i>${w.jefe.f}</i>\n\nCada hábito es un golpe. Necesitás ${golpes(w.meta)} hasta el domingo para ganar ${XP.jefe} XP.\n\n${nivelLine(g)}`;
+}
+/** Cierre: lo que se ganó hoy, cuánto le queda al jefe y los récords rotos hoy. */
+function gameClose(g: any, ayer: any, fecha: string) {
+  const w = g.semana, d = g.hoy, misma = ayer.semana.ini === w.ini, out: string[] = [];
+  if (g.nivel > ayer.nivel) out.push(`🆙 ¡Subiste al nivel <b>${g.nivel}</b>!`);
+  if (w.ganada && !(misma && ayer.semana.ganada)) out.push(`💥 ¡Hoy venciste ${aJefe(w.jefe.n)}! +${XP.jefe} XP`);
+  else out.push(bossLine(g, fecha));
+  if (ayer.mejorDia && d.hechos > ayer.mejorDia.n) out.push(`🥇 Récord: <b>${d.hechos} hábitos</b> en un día (antes ${ayer.mejorDia.n}).`);
+  if (g.mejorRacha > ayer.mejorRacha && g.mejorRacha > 1) out.push(`🔥 Récord: <b>${g.mejorRacha} días ganados</b> seguidos.`);
+  const antes = ayer.weeks.filter((x: any) => x.ini !== w.ini).reduce((m: number, x: any) => Math.max(m, x.n), 0);
+  if (antes && w.n > antes && !(misma && ayer.semana.n > antes)) out.push(`📈 Récord: tu mejor semana, con <b>${w.n} hábitos</b> (antes ${antes}).`);
+  g.logros.forEach((a: any, i: number) => { if (a.ok && !ayer.logros[i].ok) out.push(`${a.i} Logro desbloqueado: <b>${a.n}</b>`); });
+  if (!d.ganado && !d.descanso) {
+    const f = d.meta - d.hechos;
+    out.push(`☀️ Te falta${f === 1 ? '' : 'n'} <b>${f}</b> hábito${f === 1 ? '' : 's'} para ganar el día (+${XP.dia} XP).`);
+  }
+  return `${nivelLine(g)}\nHoy tus hábitos te dieron <b>${d.xp} XP</b>.\n\n${out.join('\n')}`;
+}
+
 // ── Scheduled messages ───────────────────────────────────────────────────
 async function tasksOn(uid: string, fecha: string) {
   const { data } = await db.from('tasks').select('id,titulo,fecha_limite,hora_inicio,duracion_min,categoria,completada')
@@ -210,6 +389,11 @@ async function sendAgenda(u: BotUser, fecha: string, ask = true) {
   txt += `\n🎯 Hábitos para hoy: <b>${day.habits.length}</b>`;
   await send(u.chat_id, txt);
   if (!ask) return;
+
+  if (dowOf(fecha) === 0) {
+    const jefe = await gameText(u.user_id, fecha, bossIntro);
+    if (jefe) await send(u.chat_id, jefe);
+  }
 
   await send(u.chat_id, '¿Cómo te levantaste hoy?', {
     inline_keyboard: [[1, 2, 3].map((n) => ({ text: ENERGIA[n], callback_data: `e:${compact(fecha)}:${n}` }))],
@@ -271,6 +455,8 @@ async function sendClose(u: BotUser, fecha: string) {
   if (tTot) txt += `\nActividades: <b>${tOk}/${tTot}</b>`;
   if (day.checkin?.energia) txt += `\nTe levantaste: ${ENERGIA[day.checkin.energia]}`;
   if (day.checkin?.prioridad) txt += '\n' + prioLine(day.checkin).trimEnd();
+  const juego = await gameText(u.user_id, fecha, gameClose);
+  if (juego) txt += '\n\n' + juego;
   const items = pendingItems(day, MOMENTOS, true);
   const prioPend = !!(day.checkin?.prioridad && !day.checkin.prioridad_ok);
   const pendingHabits = day.habits.filter((h) => !day.done.has(h.id));
@@ -399,7 +585,8 @@ const AYUDA = `<b>Mi coach de hábitos</b>
 Te escribo solo en estos momentos:
 • Mañana: agenda de hoy y mañana, cómo te levantaste, checklist de antes de salir y tu prioridad #1
 • Mediodía y 18 h: lo que te falta
-• Noche: cierre del día y lo que tenés mañana
+• Noche: cierre del día, cómo vas en el juego y lo que tenés mañana
+• Lunes: el jefe de la semana
 
 Hablame como a una persona 🎙️ Mandame un audio o escribí, por ejemplo:
 "Ya desayuné y tendí la cama", "hoy me levanté re cansado", "terminé la reunión de las 18".
@@ -408,6 +595,7 @@ Lo marco solo y lo ves en la app.
 Comandos:
 /hoy — lo que te falta hoy
 /agenda — tus actividades de hoy y mañana
+/juego — tu nivel, el jefe de la semana y tu racha
 /semana — resumen de los últimos 7 días
 /ayuda — este mensaje`;
 
@@ -438,6 +626,11 @@ async function onMessage(msg: any) {
 
   if (cmd === '/hoy') return sendPending(u, now.fecha, 'hoy');
   if (cmd === '/agenda') return sendAgenda(u, now.fecha, false);
+  if (cmd === '/juego') {
+    const partida = await gameText(u.user_id, now.fecha, (g, _ayer, f) =>
+      `${nivelLine(g)}\n\n${bossLine(g, f)}\n🔥 Días ganados seguidos: <b>${g.racha}</b> (récord ${g.mejorRacha})`);
+    return send(chatId, partida || 'No pude cargar tu partida. Probá de nuevo en un rato.');
+  }
   if (cmd === '/semana') return sendWeekly(u, now.fecha);
   if (cmd === '/ayuda' || cmd === '/help') return send(chatId, AYUDA);
   if (cmd === '/probar') {
@@ -673,6 +866,7 @@ Deno.serve(async (req) => {
         commands: [
           { command: 'hoy', description: 'Lo que te falta hoy' },
           { command: 'agenda', description: 'Tus actividades de hoy' },
+          { command: 'juego', description: 'Tu nivel y el jefe de la semana' },
           { command: 'semana', description: 'Resumen de los últimos 7 días' },
           { command: 'ayuda', description: 'Cómo funciono' },
         ],
